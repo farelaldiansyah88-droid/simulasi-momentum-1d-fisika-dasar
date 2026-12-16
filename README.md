@@ -2,7 +2,7 @@
 
 Simulasi interaktif tumbukan satu dimensi (1D) berbasis Python untuk memvisualisasikan Hukum Kekekalan Momentum Linier dan perubahan energi kinetik pada berbagai jenis tumbukan. 
 
-Proyek ini dibuat untuk memenuhi tugas mata kuliah Fisika (Tema: **Momentum**) oleh **Kelompok 3**.
+Proyek ini dibuat untuk memenuhi tugas mata kuliah Fisika Dasar I (Tema: **Momentum**) oleh **Kelompok 3**.
 
 ## Anggota Kelompok 3
 * Farel Aldiansyah
