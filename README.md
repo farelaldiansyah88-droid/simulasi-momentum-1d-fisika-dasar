@@ -1,23 +1,27 @@
 # Simulasi Interaktif Hukum Kekekalan Momentum Linier 1D Berbasis Koefisien Restitusi
 
-Simulasi interaktif tumbukan satu dimensi (1D) berbasis Python untuk memvisualisasikan Hukum Kekekalan Momentum Linier dan perubahan energi kinetik pada berbagai jenis tumbukan. 
+Simulasi interaktif tumbukan satu dimensi (1D) berbasis Python dan **Streamlit** untuk memvisualisasikan Hukum Kekekalan Momentum Linier serta perubahan energi kinetik pada berbagai jenis tumbukan.
 
 Proyek ini dibuat untuk memenuhi tugas mata kuliah Fisika Dasar I (Tema: **Momentum**) oleh **Kelompok 3**.
 
+## Live Demo
+Aplikasi dapat langsung diakses melalui browser tanpa instalasi pada tautan berikut:
+**[https://simulasi-momentum-1d-fisika-dasar.streamlit.app/](https://simulasi-momentum-1d-fisika-dasar.streamlit.app/)**
+
 ## Anggota Kelompok 3
-* Farel Aldiansyah (2610931002)
-* Muhammad Rifat Naufal (2610933007)
-* Andara Nurul Fatimah (2610932045)
-* Huriyyah Adzka Hazimah (2610933023)
-* Rahma Hanafi (2610937001)
+* Farel Aldiansyah
+* Muhammad Rifat Naufal
+* Andara Nurul Fatimah
+* Huriyyah Adzka Hazimah
+* Rahma Hanafi
 
 ## Fitur Utama
-* **Input Parameter Bebas:** Pengguna dapat menentukan massa ($m_1, m_2$), kecepatan awal ($v_1, v_2$), serta koefisien restitusi ($e$) dari rentang $0$ hingga $1$.
-* **Klasifikasi Otomatis:** Program otomatis mendeteksi jenis tumbukan (lenting sempurna, lenting sebagian, atau tidak lenting sama sekali) berdasarkan nilai $e$.
-* **Laporan Perhitungan Terminal:** Menampilkan tabel perbandingan kecepatan akhir, momentum awal/akhir, impuls ($\Delta p$), serta persentase energi kinetik yang hilang.
-* **Simulasi Visual 2D:** Animasi gerak benda pada lintasan tanpa gesekan lengkap dengan panah vektor kecepatan, pantulan dinding elastis, dan efek visual saat terjadi kontak tumbukan.
+* **Input Parameter Interaktif:** Pengguna dapat mengatur massa ($m_1, m_2$), kecepatan awal ($v_1, v_2$), koefisien restitusi ($e$) dari rentang $0$ hingga $1$, serta durasi animasi melalui panel sidebar.
+* **Klasifikasi Otomatis:** Program otomatis mendeteksi jenis tumbukan (*Lenting Sempurna*, *Lenting Sebagian*, atau *Tidak Lenting Sama Sekali*) berdasarkan nilai $e$.
+* **Laporan Analitis Lengkap:** Menampilkan metrik energi kinetik awal, akhir, dan energi yang hilang, status awal gerak benda, serta tabel perbandingan kecepatan akhir, momentum awal/akhir, dan impuls ($\Delta p$).
+* **Simulasi Visual 2D:** Animasi gerak benda pada lintasan tanpa gesekan lengkap dengan panah vektor kecepatan, pantulan dinding elastis, HUD data *real-time*, dan efek kilatan saat terjadi tumbukan.
 
-## Cara Instalasi & Menjalankan Program
+## Cara Instalasi & Menjalankan Secara Lokal
 
 1. **Clone repositori ini atau unduh file proyek:**
    ```bash
@@ -31,22 +35,29 @@ Proyek ini dibuat untuk memenuhi tugas mata kuliah Fisika Dasar I (Tema: **Momen
    pip install -r requirements.txt
    ```
 
-3. **Jalankan simulasi:**
+3. **Jalankan aplikasi Streamlit:**
    ```bash
    streamlit run app.py
    ```
-   *(Atau jalankan versi terminal dengan: `python simulasi-tumbukan-1d_2.py`)*
+   *(Browser akan otomatis membuka antarmuka simulasi di `http://localhost:8501`).*
 
 ## Cara Penggunaan
-Setelah program dijalankan, masukkan angka parameter yang diminta pada terminal (gunakan titik `.` atau koma `,` untuk bilangan desimal):
-1. Masukkan massa Benda A dan Benda B dalam satuan $\text{kg}$ (harus lebih besar dari $0$).
-2. Masukkan kecepatan awal masing-masing benda dalam $\text{m/s}$ (gunakan tanda negatif `-` jika benda bergerak ke arah kiri).
-3. Masukkan nilai koefisien restitusi $e$ ($0 \le e \le 1$).
-4. Tekan **Enter** untuk melihat hasil perhitungan di terminal sekaligus memunculkan jendela animasi simulasi.
+1. Buka tautan [Live Demo](https://simulasi-momentum-1d-fisika-dasar.streamlit.app/) atau jalankan secara lokal melalui Streamlit.
+2. Pada panel **Parameter Fisik Sistem** di sebelah kiri, atur:
+   * **Massa Benda A ($m_1$)** dan **Benda B ($m_2$)** dalam satuan $\text{kg}$ ($> 0$).
+   * **Kecepatan Awal Benda A ($v_1$)** dan **Benda B ($v_2$)** dalam $\text{m/s}$ (gunakan nilai negatif `-` untuk arah ke kiri).
+   * **Koefisien Restitusi ($e$)** pada rentang $0 \le e \le 1$.
+   * **Durasi Animasi** dalam satuan detik.
+3. Klik tombol **Jalankan Simulasi** untuk memulai animasi tumbukan dan melihat hasil perhitungan pada bagian **Laporan Analitis Tumbukan 1D**.
 
 ## Konsep Fisika yang Digunakan
-Perhitungan kecepatan akhir setelah tumbukan menggunakan persamaan momentum linier dan koefisien restitusi:
+Perhitungan kecepatan akhir setelah tumbukan menggunakan persamaan hukum kekekalan momentum linier dan koefisien restitusi:
 
 $$v_1' = \frac{m_1 v_1 + m_2 v_2 - m_2 e (v_1 - v_2)}{m_1 + m_2}$$
 
 $$v_2' = \frac{m_1 v_1 + m_2 v_2 + m_1 e (v_1 - v_2)}{m_1 + m_2}$$
+
+## Struktur File
+* `app.py` — Kode utama aplikasi web simulasi berbasis Streamlit, NumPy, dan Matplotlib.
+* `requirements.txt` — Daftar dependensi library Python (`streamlit`, `numpy`, `matplotlib`).
+* `README.md` — Dokumentasi proyek.
