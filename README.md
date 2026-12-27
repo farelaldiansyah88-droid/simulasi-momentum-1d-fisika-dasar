@@ -5,11 +5,11 @@ Simulasi interaktif tumbukan satu dimensi (1D) berbasis Python untuk memvisualis
 Proyek ini dibuat untuk memenuhi tugas mata kuliah Fisika Dasar I (Tema: **Momentum**) oleh **Kelompok 3**.
 
 ## Anggota Kelompok 3
-* Farel Aldiansyah
-* Muhammad Rifat Naufal
-* Andara Nurul Fatimah
-* Huriyyah Adzka Hazimah
-* Rahma Hanafi
+* Farel Aldiansyah (2610931002)
+* Muhammad Rifat Naufal (2610933007)
+* Andara Nurul Fatimah (2610932045)
+* Huriyyah Adzka Hazimah (2610933023)
+* Rahma Hanafi (2610937001)
 
 ## Fitur Utama
 * **Input Parameter Bebas:** Pengguna dapat menentukan massa ($m_1, m_2$), kecepatan awal ($v_1, v_2$), serta koefisien restitusi ($e$) dari rentang $0$ hingga $1$.
