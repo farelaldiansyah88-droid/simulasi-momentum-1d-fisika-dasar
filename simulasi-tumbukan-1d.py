@@ -1,48 +1,14 @@
-import sys
+import streamlit as st
 import numpy as np
-import matplotlib
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
-from matplotlib.animation import FuncAnimation
+import time
 
-
-def input_float(prompt, min_val=None, max_val=None, allow_zero=True):
-    while True:
-        try:
-            raw = input(prompt).strip().replace(",", ".")
-            val = float(raw)
-            if not np.isfinite(val):
-                print("  [!] Masukkan angka yang valid (bukan NaN atau tak hingga).")
-                continue
-            if not allow_zero and val == 0.0:
-                print("  [!] Nilai tidak boleh nol.")
-                continue
-            if min_val is not None and (val <= min_val if not allow_zero and min_val == 0 else val < min_val):
-                batas = f"> {min_val}" if (not allow_zero and min_val == 0) else f">= {min_val}"
-                print(f"  [!] Nilai harus {batas}.")
-                continue
-            if max_val is not None and val > max_val:
-                print(f"  [!] Nilai harus <= {max_val}.")
-                continue
-            return val
-        except ValueError:
-            print("  [!] Input tidak valid. Harap masukkan angka.")
-        except (EOFError, KeyboardInterrupt):
-            print("\nProgram dihentikan oleh pengguna.")
-            sys.exit(0)
-
-
-def ambil_parameter_pengguna():
-    print("=" * 68)
-    print("   SIMULASI HUKUM KEKEKALAN MOMENTUM LINIER (TUMBUKAN 1D)")
-    print("=" * 68)
-    print("Masukkan parameter fisik sistem:")
-    m1 = input_float("  Massa Benda A (m1, kg, > 0)           : ", min_val=0.0, allow_zero=False)
-    v1 = input_float("  Kecepatan awal Benda A (v1, m/s)      : ")
-    m2 = input_float("  Massa Benda B (m2, kg, > 0)           : ", min_val=0.0, allow_zero=False)
-    v2 = input_float("  Kecepatan awal Benda B (v2, m/s)      : ")
-    e = input_float("  Koefisien restitusi (e, 0.0 - 1.0)    : ", min_val=0.0, max_val=1.0)
-    return m1, v1, m2, v2, e
+st.set_page_config(
+    page_title="Simulasi Tumbukan 1D",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 
 
 def klasifikasi_tumbukan(e):
@@ -93,40 +59,6 @@ def hitung_fisika_tumbukan(m1, v1, m2, v2, e):
     }
 
 
-def tampilkan_laporan_terminal(m1, v1, m2, v2, e, hasil):
-    garis = "-" * 68
-    print("\n" + "=" * 68)
-    print("                     LAPORAN ANALITIS TUMBUKAN 1D")
-    print("=" * 68)
-    print(f"  Jenis Tumbukan       : {hasil['jenis']} (e = {e:.3f})")
-    status_awal = (
-        "Kedua benda bergerak saling mendekat (tumbukan langsung akan terjadi)"
-        if hasil["akan_bertumbukan_awal"]
-        else "Benda tidak saling mendekat sejak awal (v1 <= v2)"
-    )
-    print(f"  Kondisi Awal         : {status_awal}")
-    print(garis)
-    print(f"  {'Besaran':<28} | {'Benda A':>11} | {'Benda B':>11} | {'Total':>10}")
-    print(garis)
-    print(f"  {'Massa (kg)':<28} | {m1:>11.3f} | {m2:>11.3f} | {m1 + m2:>10.3f}")
-    print(f"  {'Kecepatan Awal (m/s)':<28} | {v1:>11.3f} | {v2:>11.3f} | {'-':>10}")
-    print(f"  {'Kecepatan Akhir (m/s)':<28} | {hasil['v1_akhir']:>11.3f} | {hasil['v2_akhir']:>11.3f} | {'-':>10}")
-    print(f"  {'Momentum Awal (kg.m/s)':<28} | {hasil['p1_awal']:>11.3f} | {hasil['p2_awal']:>11.3f} | {hasil['p_awal']:>10.3f}")
-    print(f"  {'Momentum Akhir (kg.m/s)':<28} | {hasil['p1_akhir']:>11.3f} | {hasil['p2_akhir']:>11.3f} | {hasil['p_akhir']:>10.3f}")
-    print(f"  {'Impuls / Delta p (N.s)':<28} | {hasil['impuls_1']:>11.3f} | {hasil['impuls_2']:>11.3f} | {hasil['impuls_1'] + hasil['impuls_2']:>10.3f}")
-    print(garis)
-    print(f"  Selisih Momentum Total (|p_akhir - p_awal|) : {abs(hasil['p_akhir'] - hasil['p_awal']):.6e} kg.m/s")
-    print(f"  Energi Kinetik Awal Total  (EK_awal)        : {hasil['ek_awal']:.4f} J")
-    print(f"  Energi Kinetik Akhir Total (EK_akhir)       : {hasil['ek_akhir']:.4f} J")
-    print(f"  Energi Kinetik Hilang      (Delta EK)       : {hasil['ek_hilang']:.4f} J ({hasil['persen_hilang']:.2f}%)")
-    print("=" * 68)
-    if not hasil["akan_bertumbukan_awal"]:
-        print("  Catatan: Karena v1 <= v2, tumbukan antar-benda tidak langsung")
-        print("  terjadi sebelum pantulan dinding elastis (jika benda bergerak).")
-        print("=" * 68)
-    print("Membuka jendela simulasi visual...\n")
-
-
 def hitung_jari_jari(m1, m2):
     r_min, r_max = 0.38, 0.95
     m_ref = max(m1, m2, 1.0)
@@ -154,7 +86,7 @@ class SimulasiTumbukan1D:
         self.x2 = min(offset, self.half_track - self.r2 - 0.5)
 
         self.t = 0.0
-        self.dt = 1.0 / 60.0
+        self.dt = 1.0 / 30.0
         self.flash_timer = 0.0
         self.jumlah_tumbukan = 0
 
@@ -220,16 +152,14 @@ class SimulasiTumbukan1D:
             self.flash_timer = max(0.0, self.flash_timer - self.dt)
 
 
-def jalankan_simulasi(m1, v1, m2, v2, e):
-    sim = SimulasiTumbukan1D(m1, v1, m2, v2, e)
-
-    fig, ax = plt.subplots(figsize=(12, 5.2))
+def gambar_frame(sim, v1_awal, v2_awal, e):
+    fig, ax = plt.subplots(figsize=(11, 4.5))
     fig.patch.set_facecolor("#0f172a")
     ax.set_facecolor("#1e293b")
 
     pad_x = sim.half_track * 0.06
     ax.set_xlim(sim.x_min - pad_x, sim.x_max + pad_x)
-    ax.set_ylim(-2.1, 4.3)
+    ax.set_ylim(-1.9, 4.2)
     ax.set_aspect("equal")
 
     ax.axhline(0.0, color="#64748b", linewidth=2.0, zorder=1)
@@ -255,18 +185,27 @@ def jalankan_simulasi(m1, v1, m2, v2, e):
     ax.add_patch(benda_a)
     ax.add_patch(benda_b)
 
-    label_a = ax.text(sim.x1, sim.r1, f"A\n{m1:.1f}kg", color="white", ha="center", va="center", fontsize=8, fontweight="bold", zorder=5)
-    label_b = ax.text(sim.x2, sim.r2, f"B\n{m2:.1f}kg", color="white", ha="center", va="center", fontsize=8, fontweight="bold", zorder=5)
+    ax.text(sim.x1, sim.r1, f"A\n{sim.m1:.1f}kg", color="white", ha="center", va="center", fontsize=8, fontweight="bold", zorder=5)
+    ax.text(sim.x2, sim.r2, f"B\n{sim.m2:.1f}kg", color="white", ha="center", va="center", fontsize=8, fontweight="bold", zorder=5)
 
-    panah_a = patches.FancyArrowPatch((0, 0), (0, 0), mutation_scale=14, color="#60a5fa", linewidth=2.4, zorder=6)
-    panah_b = patches.FancyArrowPatch((0, 0), (0, 0), mutation_scale=14, color="#f87171", linewidth=2.4, zorder=6)
-    ax.add_patch(panah_a)
-    ax.add_patch(panah_b)
+    skala_panah = max(1.0, max(abs(v1_awal), abs(v2_awal)) / 3.2)
 
-    hud_teks = ax.text(
-        0.02,
-        0.95,
-        "",
+    def gambar_panah(x, y_dasar, v, warna):
+        if abs(v) >= 1e-3:
+            panjang = np.sign(v) * min(3.8, max(0.55, abs(v) / skala_panah))
+            panah = patches.FancyArrowPatch((x, y_dasar), (x + panjang, y_dasar), mutation_scale=14, color=warna, linewidth=2.4, zorder=6)
+            ax.add_patch(panah)
+
+    gambar_panah(sim.x1, 2 * sim.r1 + 0.35, sim.v1, "#60a5fa")
+    gambar_panah(sim.x2, 2 * sim.r2 + 0.35, sim.v2, "#f87171")
+
+    p_total = sim.m1 * sim.v1 + sim.m2 * sim.v2
+    ax.text(
+        0.02, 0.95,
+        f"Waktu (t)   : {sim.t:6.2f} s\n"
+        f"v1 (Benda A): {sim.v1:+7.2f} m/s\n"
+        f"v2 (Benda B): {sim.v2:+7.2f} m/s\n"
+        f"p Total     : {p_total:+7.2f} kg.m/s",
         transform=ax.transAxes,
         color="#f8fafc",
         fontsize=9.5,
@@ -276,21 +215,12 @@ def jalankan_simulasi(m1, v1, m2, v2, e):
         zorder=7,
     )
 
-    tumbukan_teks = ax.text(
-        0.5,
-        0.82,
-        "",
-        transform=ax.transAxes,
-        color="#fde047",
-        fontsize=18,
-        fontweight="bold",
-        ha="center",
-        va="center",
-        zorder=8,
-    )
-
-    kilatan = patches.Circle((0, 0), 0.1, facecolor="#fef08a", edgecolor="none", alpha=0.0, zorder=3)
-    ax.add_patch(kilatan)
+    if sim.flash_timer > 0.0:
+        alpha = min(1.0, sim.flash_timer / 0.65)
+        ax.text(0.5, 0.82, "TUMBUKAN!", transform=ax.transAxes, color="#fde047", fontsize=18, fontweight="bold", ha="center", va="center", alpha=alpha, zorder=8)
+        x_kontak = (sim.x1 * sim.r2 + sim.x2 * sim.r1) / (sim.r1 + sim.r2)
+        kilatan = patches.Circle((x_kontak, 0.5 * (sim.r1 + sim.r2)), (sim.r1 + sim.r2) * 0.9, facecolor="#fef08a", edgecolor="none", alpha=0.55 * alpha, zorder=3)
+        ax.add_patch(kilatan)
 
     ax.set_title(
         f"Simulasi Tumbukan 1D Tanpa Gesekan  |  {klasifikasi_tumbukan(e)} (e = {e:.2f})",
@@ -299,74 +229,87 @@ def jalankan_simulasi(m1, v1, m2, v2, e):
         fontweight="bold",
         pad=12,
     )
-
-    skala_panah = max(1.0, max(abs(v1), abs(v2)) / 3.2)
-
-    def perbarui_panah(panah, x, y_dasar, v):
-        if abs(v) < 1e-3:
-            panah.set_visible(False)
-            return
-        panah.set_visible(True)
-        panjang = np.sign(v) * min(3.8, max(0.55, abs(v) / skala_panah))
-        panah.set_positions((x, y_dasar), (x + panjang, y_dasar))
-
-    def init():
-        perbarui_panah(panah_a, sim.x1, 2 * sim.r1 + 0.35, sim.v1)
-        perbarui_panah(panah_b, sim.x2, 2 * sim.r2 + 0.35, sim.v2)
-        return benda_a, benda_b, label_a, label_b, panah_a, panah_b, hud_teks, tumbukan_teks, kilatan
-
-    def update(_frame):
-        sim.langkah()
-
-        benda_a.center = (sim.x1, sim.r1)
-        benda_b.center = (sim.x2, sim.r2)
-        label_a.set_position((sim.x1, sim.r1))
-        label_b.set_position((sim.x2, sim.r2))
-
-        perbarui_panah(panah_a, sim.x1, 2 * sim.r1 + 0.35, sim.v1)
-        perbarui_panah(panah_b, sim.x2, 2 * sim.r2 + 0.35, sim.v2)
-
-        p_total = sim.m1 * sim.v1 + sim.m2 * sim.v2
-        hud_teks.set_text(
-            f"Waktu (t)   : {sim.t:6.2f} s\n"
-            f"v1 (Benda A): {sim.v1:+7.2f} m/s\n"
-            f"v2 (Benda B): {sim.v2:+7.2f} m/s\n"
-            f"p Total     : {p_total:+7.2f} kg.m/s"
-        )
-
-        if sim.flash_timer > 0.0:
-            alpha = min(1.0, sim.flash_timer / 0.65)
-            tumbukan_teks.set_text("TUMBUKAN!")
-            tumbukan_teks.set_alpha(alpha)
-            x_kontak = (sim.x1 * sim.r2 + sim.x2 * sim.r1) / (sim.r1 + sim.r2)
-            kilatan.center = (x_kontak, 0.5 * (sim.r1 + sim.r2))
-            kilatan.set_radius((sim.r1 + sim.r2) * 0.9)
-            kilatan.set_alpha(0.55 * alpha)
-        else:
-            tumbukan_teks.set_text("")
-            kilatan.set_alpha(0.0)
-
-        return benda_a, benda_b, label_a, label_b, panah_a, panah_b, hud_teks, tumbukan_teks, kilatan
-
-    anim = FuncAnimation(
-        fig,
-        update,
-        init_func=init,
-        interval=int(sim.dt * 1000),
-        blit=False,
-        cache_frame_data=False,
-    )
     plt.tight_layout()
-    plt.show()
-    return anim
+    return fig
 
 
-def main():
-    m1, v1, m2, v2, e = ambil_parameter_pengguna()
-    hasil = hitung_fisika_tumbukan(m1, v1, m2, v2, e)
-    tampilkan_laporan_terminal(m1, v1, m2, v2, e, hasil)
-    jalankan_simulasi(m1, v1, m2, v2, e)
+st.title("Simulasi Hukum Kekekalan Momentum Linier (Tumbukan 1D)")
 
+with st.sidebar:
+    st.header("Parameter Fisik Sistem")
+    m1 = st.number_input("Massa Benda A (m1, kg)", min_value=0.1, value=2.0, step=0.5)
+    v1 = st.number_input("Kecepatan Awal Benda A (v1, m/s)", value=5.0, step=1.0)
+    m2 = st.number_input("Massa Benda B (m2, kg)", min_value=0.1, value=4.0, step=0.5)
+    v2 = st.number_input("Kecepatan Awal Benda B (v2, m/s)", value=-3.0, step=1.0)
+    e = st.slider("Koefisien Restitusi (e)", min_value=0.0, max_value=1.0, value=1.0, step=0.05)
+    durasi = st.slider("Durasi Animasi (detik)", min_value=3, max_value=15, value=8)
+    mulai = st.button("Jalankan Simulasi", type="primary", use_container_width=True)
 
-if __name__ == "__main__":
-    main()
+hasil = hitung_fisika_tumbukan(m1, v1, m2, v2, e)
+
+plot_placeholder = st.empty()
+sim_awal = SimulasiTumbukan1D(m1, v1, m2, v2, e)
+fig_awal = gambar_frame(sim_awal, v1, v2, e)
+plot_placeholder.pyplot(fig_awal)
+plt.close(fig_awal)
+
+if mulai:
+    sim = SimulasiTumbukan1D(m1, v1, m2, v2, e)
+    jumlah_frame = int(durasi / sim.dt)
+    for _ in range(jumlah_frame):
+        sim.langkah()
+        fig = gambar_frame(sim, v1, v2, e)
+        plot_placeholder.pyplot(fig)
+        plt.close(fig)
+        time.sleep(0.015)
+
+st.subheader("Laporan Analitis Tumbukan 1D")
+col1, col2, col3, col4 = st.columns(4)
+col1.metric("Jenis Tumbukan", hasil["jenis"], f"e = {e:.3f}")
+col2.metric("Energi Kinetik Awal", f"{hasil['ek_awal']:.4f} J")
+col3.metric("Energi Kinetik Akhir", f"{hasil['ek_akhir']:.4f} J")
+col4.metric("Energi Kinetik Hilang", f"{hasil['ek_hilang']:.4f} J", f"{hasil['persen_hilang']:.2f}%")
+
+status_awal = (
+    "Kedua benda bergerak saling mendekat (tumbukan langsung akan terjadi)."
+    if hasil["akan_bertumbukan_awal"]
+    else "Benda tidak saling mendekat sejak awal (v1 <= v2); tumbukan terjadi setelah pantulan dinding elastis."
+)
+st.info(status_awal)
+
+st.table({
+    "Besaran": [
+        "Massa (kg)",
+        "Kecepatan Awal (m/s)",
+        "Kecepatan Akhir (m/s)",
+        "Momentum Awal (kg.m/s)",
+        "Momentum Akhir (kg.m/s)",
+        "Impuls / Delta p (N.s)",
+    ],
+    "Benda A": [
+        f"{m1:.3f}",
+        f"{v1:.3f}",
+        f"{hasil['v1_akhir']:.3f}",
+        f"{hasil['p1_awal']:.3f}",
+        f"{hasil['p1_akhir']:.3f}",
+        f"{hasil['impuls_1']:.3f}",
+    ],
+    "Benda B": [
+        f"{m2:.3f}",
+        f"{v2:.3f}",
+        f"{hasil['v2_akhir']:.3f}",
+        f"{hasil['p2_awal']:.3f}",
+        f"{hasil['p2_akhir']:.3f}",
+        f"{hasil['impuls_2']:.3f}",
+    ],
+    "Total": [
+        f"{m1 + m2:.3f}",
+        "-",
+        "-",
+        f"{hasil['p_awal']:.3f}",
+        f"{hasil['p_akhir']:.3f}",
+        f"{hasil['impuls_1'] + hasil['impuls_2']:.3f}",
+    ],
+})
+
+st.caption(f"Selisih Momentum Total (|p_akhir - p_awal|): {abs(hasil['p_akhir'] - hasil['p_awal']):.6e} kg.m/s")
